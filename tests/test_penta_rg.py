@@ -108,6 +108,10 @@ steps:
             'github_POST_/repos/acme/repo/actions/runs/123/rerun-failed-jobs_403:{"message":"Resource not accessible by integration"}'
         )
         self.assertTrue(penta_rg.provider_rerun_not_retriable(nonretriable))
+        expired = penta_rg.PentaRGError(
+            'github_POST_/repos/acme/repo/actions/runs/123/rerun-failed-jobs_403:{"message":"Unable to retry this workflow run because it was created over a month ago"}'
+        )
+        self.assertTrue(penta_rg.provider_rerun_not_retriable(expired))
         self.assertFalse(penta_rg.provider_rerun_not_retriable(permission))
         self.assertFalse(penta_rg.provider_rerun_not_retriable(penta_rg.ProviderDeferred("github_quota_exhausted")))
 
@@ -149,7 +153,7 @@ steps:
             def post(self, path, body):
                 if path.endswith("/actions/runs/123/rerun-failed-jobs"):
                     raise penta_rg.PentaRGError(
-                        'github_POST_/repos/acme/repo/actions/runs/123/rerun-failed-jobs_403:{"message":"This workflow run cannot be retried"}'
+                        'github_POST_/repos/acme/repo/actions/runs/123/rerun-failed-jobs_403:{"message":"Unable to retry this workflow run because it was created over a month ago"}'
                     )
                 if "/issues/42/comments" in path:
                     self.comments.append({"body": body["body"]})
