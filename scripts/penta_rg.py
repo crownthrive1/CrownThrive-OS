@@ -219,6 +219,7 @@ def provider_rerun_not_retriable(exc):
             "workflow run cannot be retried",
             "workflow run is not rerunnable",
             "workflow run cannot be re-run",
+            "unable to retry this workflow run because it was created over a month ago",
         )
     )
 
